@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>测试你的黑暗属性</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #0b0d16;
+      --panel: #151927;
+      --panel-2: #1c2133;
+      --border: #2d3350;
+      --text: #e8eaf2;
+      --text-dim: #a2a8c4;
+      --accent: #7b4dff;
+      --accent-2: #b45cff;
+      --gold: #c9a962;
+      --shadow-dark: #05060a;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 10%, #1e1b3a 0%, #0b0d16 75%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(11, 13, 22, 0.8);
+      backdrop-filter: blur(8px);
+      border-radius: 40px;
+      padding: 28px 20px 32px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(123, 77, 255, 0.2) inset;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .app::before {
+      content: '';
+      position: absolute;
+      top: -30%;
+      left: -20%;
+      width: 80%;
+      height: 80%;
+      background: radial-gradient(circle, rgba(123, 77, 255, 0.25) 0%, transparent 70%);
+      filter: blur(40px);
+      z-index: 0;
+    }
+
+    .screen {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      animation: fadeIn 0.35s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    h1, h2, h3 {
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .title-main {
+      text-align: center;
+      font-size: 2.4rem;
+      text-shadow: 0 0 14px rgba(123, 77, 255, 0.7), 0 0 25px rgba(180, 92, 255, 0.5);
+      color: #f0eaff;
+      margin-bottom: 8px;
+      line-height: 1.2;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 1rem;
+      letter-spacing: 3px;
+      margin-top: -8px;
+      font-weight: 300;
+    }
+
+    .start-btn, .restart-btn {
+      background: linear-gradient(145deg, #1e1a33, #221b3a);
+      border: 1px solid var(--accent);
+      padding: 18px 28px;
+      border-radius: 100px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      color: #f1eaff;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5), 0 0 12px rgba(123, 77, 255, 0.4);
+      text-align: center;
+      margin: 20px auto 8px;
+      width: fit-content;
+      padding-inline: 46px;
+    }
+
+    .start-btn:hover, .restart-btn:hover {
+      background: linear-gradient(145deg, #2a2250, #352a5e);
+      box-shadow: 0 0 22px rgba(123, 77, 255, 0.9);
+      border-color: #aa7bff;
+      transform: translateY(-2px);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #1e2132;
+      border-radius: 20px;
+      margin-bottom: 8px;
+      box-shadow: inset 0 1px 4px #000;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #4b2d99, #a469ff);
+      border-radius: 20px;
+      width: 0%;
+      transition: width 0.3s ease;
+      box-shadow: 0 0 16px #8a5cff;
+    }
+
+    .q-counter {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    .question-text {
+      font-size: 1.7rem;
+      font-weight: 600;
+      line-height: 1.4;
+      background: linear-gradient(135deg, #ffffff 0%, #cfd4f0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 24px;
+      min-height: 3.5em;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .option-btn {
+      background: rgba(20, 24, 38, 0.9);
+      border: 1px solid #303650;
+      border-radius: 30px;
+      padding: 16px 22px;
+      font-size: 1.05rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.2s;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(2px);
+      text-align: left;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent);
+      background: rgba(40, 32, 65, 0.95);
+      transform: translateX(6px);
+      box-shadow: 0 0 14px rgba(123, 77, 255, 0.5);
+    }
+
+    .nav-btns {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+    }
+
+    .back-btn {
+      background: transparent;
+      border: 1px solid #3d415e;
+      color: var(--text-dim);
+      padding: 10px 22px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: 0.2s;
+      letter-spacing: 1px;
+    }
+
+    .back-btn:hover {
+      background: rgba(123, 77, 255, 0.2);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .result-title {
+      font-size: 2.3rem;
+      text-align: center;
+      font-weight: 700;
+      text-shadow: 0 0 18px #b45cff;
+      margin-bottom: 12px;
+    }
+
+    .result-copy {
+      background: rgba(14, 16, 26, 0.8);
+      border-radius: 28px;
+      padding: 22px 20px;
+      border: 1px solid #2c2f4a;
+      font-size: 1rem;
+      color: #dfe3f5;
+      line-height: 1.8;
+      letter-spacing: 0.3px;
+      margin: 8px 0 10px;
+    }
+
+    .chart-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: rgba(10, 11, 18, 0.7);
+      border-radius: 28px;
+      padding: 18px 16px;
+      border: 1px solid #262a40;
+      margin-bottom: 12px;
+    }
+
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bar-label {
+      width: 80px;
+      font-size: 0.8rem;
+      color: #b6bad6;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      overflow: hidden;
+      text-align: right;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 18px;
+      background: #1a1c2c;
+      border-radius: 30px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #563eb2, #b06aff);
+      border-radius: 30px;
+      transition: width 0.6s ease;
+      box-shadow: 0 0 8px #9d64ff;
+    }
+
+    .score-num {
+      width: 30px;
+      font-size: 0.8rem;
+      color: #d1c8ff;
+    }
+
+    .restart-btn {
+      font-size: 1.1rem;
+      padding: 14px 30px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 400px) {
+      .app { padding: 22px 14px 24px; }
+      .title-main { font-size: 2rem; }
+      .question-text { font-size: 1.4rem; }
+      .option-btn { padding: 14px 18px; font-size: 0.98rem; }
+      .bar-label { width: 65px; font-size: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="appContainer">
+  <!-- 开篇引导 -->
+  <div id="introScreen" class="screen">
+    <div style="text-align: center; margin-top: 20px;">
+      <h1 class="title-main">测试你的<br>黑暗属性</h1>
+      <div class="subtitle">「深渊凝视者 · 灵魂暗面剖析」</div>
+    </div>
+    <button id="startBtn" class="start-btn">开 始 测 试</button>
+  </div>
+
+  <!-- 题目屏幕 -->
+  <div id="quizScreen" class="screen hidden">
+    <div class="q-counter" id="qCounter">1 / 8</div>
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <h2 class="question-text" id="questionText"></h2>
+    <div class="options-list" id="optionsList"></div>
+    <div class="nav-btns">
+      <button id="backBtn" class="back-btn">← 上一题</button>
+      <span style="color:#5d6180; font-size:0.8rem;">黑暗引力</span>
+    </div>
+  </div>
+
+  <!-- 结果屏幕 -->
+  <div id="resultScreen" class="screen hidden">
+    <div class="result-title" id="resultTitle"></div>
+    <div class="chart-box" id="chartBox"></div>
+    <div class="result-copy" id="resultCopy"></div>
+    <button id="restartBtn" class="restart-btn">重新测试</button>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- 数据定义（完全来自要求） ----------
+    const results = [
+      {"id":"r1","title":"纯白无暇之人","copy":"你的黑暗属性几乎为零，内心纯净得近乎透明。面对诱惑与恶意，你本能地选择宽容与善意，即便吃亏也极少记恨。在群体中，你不争不抢，习惯先考虑他人感受，甚至有时会压抑自己的真实需求去成全局面。但这并非软弱，而是一种稀有的定力——你看得见阴影，却从不允许它覆盖自己。若有人触碰你的底线，你也会温柔而坚定地划清边界，不伤人，亦不纵容。世界以痛吻你，你仍报之以歌，这份洁白不是天真，而是一种清醒的选择。愿你的光，终将照亮所有暗角。"},
+      {"id":"r2","title":"光影徘徊之人","copy":"你并非纯粹的暗，也不属于彻底的光。你习惯在两者边缘徘徊，时而冷静克制，时而让隐秘的欲望悄然抬头。面对不公，你很少当场爆发，却会在事后反复推演报复的剧本；面对甜言蜜语，你一边动心，一边暗暗标注对方的破绽。你的黑暗属性是一种精密的算计，藏在体面的微笑之下，不吞噬，却也不退让。你在意代价，更在意姿态，因此常让人觉得难以真正靠近。可正是这份举棋不定，让你守住了最后一丝人性的复杂。你不需要选择阵营，你的存在本身，就是光影交错的证据。"},
+      {"id":"r3","title":"白切黑之人","copy":"你的核心特质，是‘表里不一’的极致艺术。表面上，你温和、顺从，永远带着无害的微笑，是人群中最让人放松警惕的对象。可一旦触及你的底线或利益，那份潜藏的决绝与冷酷便会瞬间翻涌，手段之利落、心思之深沉，足以让所有曾小看你的人目瞪口呆。你的黑暗并非时刻在线，而是被精心包装的武器，平日里深藏不露，关键时刻一击致命。你不是纯粹的善良，也不是彻底的邪恶，你是伪装成羔羊的猎手，在光明与阴影的边界游走自如。记住，最深的夜色，往往藏在你最温柔的笑容之后。"},
+      {"id":"r4","title":"凝视深渊之人","copy":"你的黑暗属性核心不在于狂热或毁灭，而是一种近乎本能的审视。你习惯站在旁观者的位置，默不作声地拆解人性中的虚伪与裂隙。你不主动伸手将人推下深渊，但你也绝不会在他人坠落时闭上双眼。对规则与温情，你怀有克制的怀疑；面对秘密与禁忌，你却保持着研究者般的冷静与好奇。这份黑暗是一面单向镜，映出世界的阴影，也护住你最后一寸不肯交出的真实。凝视深渊太久，深渊也在辨认你——而你从未移开目光。"},
+      {"id":"r5","title":"苦中作乐之人","copy":"你的黑暗属性并不根植于毁灭与扭曲，而是一种在深渊边缘保持微笑的韧性。你并非对痛苦麻木，而是比任何人都更清醒地直视它的存在，然后选择用戏谑与自嘲把它拆解成可以下咽的片段。你的行为模式常表现为极端场合下的不合时宜幽默，以及将负面情绪迅速转化为黑色养分的本能。旁人觉得你过于冷静甚至冷漠，其实你只是在内心搭建了一座不灭的炼金炉——绝望涌进来，飞出去的是自嘲的歌。若黑暗注定是底色，那你就是那个在底色上画出笑脸的人，并以这种方式证明：最深的暗处，也能炼出最亮的快乐。"}
+    ];
+
+    const questions = [
+      {"id":"q1","text":"深夜刷到前任的婚礼视频，你心里第一反应是？","options":[{"id":"a","text":"衷心祝福，甚至有点感动","resultId":"r1"},{"id":"b","text":"觉得自己也该找个人了","resultId":"r2"},{"id":"c","text":"放大看TA笑得好僵","resultId":"r3"},{"id":"d","text":"默默记下场地，以后不去","resultId":"r4"},{"id":"e","text":"截图发给共同好友吐槽","resultId":"r5"}]},
+      {"id":"q2","text":"朋友聚会时，有人当众讲了一个让你难堪的旧糗事，你会？","options":[{"id":"a","text":"笑笑说没事，谁没年轻过","resultId":"r1"},{"id":"b","text":"低头喝水，假装没听见","resultId":"r2"},{"id":"c","text":"脸上微笑，心里记下一笔","resultId":"r3"},{"id":"d","text":"冷冷盯着对方直到他尴尬","resultId":"r4"},{"id":"e","text":"反手也讲一个他的糗事，大家哈哈一笑","resultId":"r5"}]},
+      {"id":"q3","text":"如果让你养一株植物，你更想养哪种？","options":[{"id":"a","text":"向日葵，看着就阳光","resultId":"r1"},{"id":"b","text":"绿萝，好养不费心","resultId":"r2"},{"id":"c","text":"含羞草，碰它一下会躲","resultId":"r3"},{"id":"d","text":"捕蝇草，想喂它虫子","resultId":"r4"},{"id":"e","text":"仙人掌，扔着也死不了","resultId":"r5"}]},
+      {"id":"q4","text":"你在电梯里闻到一股奇怪的臭味，电梯里只有你和另一个陌生人，你会？","options":[{"id":"a","text":"屏住呼吸，保持微笑","resultId":"r1"},{"id":"b","text":"怀疑自己，偷偷闻袖子","resultId":"r2"},{"id":"c","text":"看向对方，用眼神暗示","resultId":"r3"},{"id":"d","text":"故意说“什么味道”然后盯着他","resultId":"r4"},{"id":"e","text":"赶紧按最近楼层出去，长出一口气","resultId":"r5"}]},
+      {"id":"q5","text":"如果突然获得隐身能力，你第一件事会做什么？","options":[{"id":"a","text":"帮人找回丢失的东西","resultId":"r1"},{"id":"b","text":"偷偷观察喜欢的人一天","resultId":"r2"},{"id":"c","text":"去平时不敢进的VIP区域逛逛","resultId":"r3"},{"id":"d","text":"谁惹过我，就去他家把遥控器藏起来","resultId":"r4"},{"id":"e","text":"在讨厌的人耳边吹气","resultId":"r5"}]},
+      {"id":"q6","text":"一群人在背后议论你，但被你撞见了，你会？","options":[{"id":"a","text":"走过去打个招呼，装作没听见","resultId":"r1"},{"id":"b","text":"低着头快速走过，回家反复想","resultId":"r2"},{"id":"c","text":"笑着加入他们，阴阳怪气","resultId":"r3"},{"id":"d","text":"站定不动，用眼神逼他们闭嘴","resultId":"r4"},{"id":"e","text":"拿出手机假装录视频，看他们慌不慌","resultId":"r5"}]},
+      {"id":"q7","text":"你更愿意在朋友圈发哪种内容？","options":[{"id":"a","text":"志愿活动或公益转发","resultId":"r1"},{"id":"b","text":"偶尔发发风景和美食","resultId":"r2"},{"id":"c","text":"表面岁月静好，实际上分组可见","resultId":"r3"},{"id":"d","text":"发黑色幽默或讽刺段子","resultId":"r4"},{"id":"e","text":"把不开心的事讲成搞笑故事","resultId":"r5"}]},
+      {"id":"q8","text":"排队时有人插队到你前面，你通常？","options":[{"id":"a","text":"算了，对方可能有急事","resultId":"r1"},{"id":"b","text":"心里不满，但不敢说话","resultId":"r2"},{"id":"c","text":"微笑着提醒“请排队哦”","resultId":"r3"},{"id":"d","text":"直接伸手拦住，冷脸相对","resultId":"r4"},{"id":"e","text":"对旁边人说“现在插队都这么理直气壮啦”","resultId":"r5"}]}
+    ];
+
+    // 权重建议映射 (questionId+optionId -> resultId+weight)
+    const weightMap = {};
+    for (let q of questions) {
+      q.options.forEach(opt => {
+        const key = q.id + '|' + opt.id;
+        weightMap[key] = { resultId: opt.resultId, weight: 1 };
+      });
+    }
+
+    // 状态
+    let currentQIndex = 0;
+    let answers = new Array(questions.length).fill(null); // 存储每个问题所选 optionId
+    const totalQuestions = questions.length;
+
+    // DOM 元素
+    const introScreen = document.getElementById('introScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const startBtn = document.getElementById('startBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const backBtn = document.getElementById('backBtn');
+    const questionText = document.getElementById('questionText');
+    const optionsList = document.getElementById('optionsList');
+    const qCounter = document.getElementById('qCounter');
+    const progressBar = document.getElementById('progressBar');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultCopy = document.getElementById('resultCopy');
+    const chartBox = document.getElementById('chartBox');
+
+    // 辅助：显示对应屏幕
+    function showScreen(screen) {
+      introScreen.classList.add('hidden');
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      screen.classList.remove('hidden');
+    }
+
+    // 更新进度条
+    function updateProgress() {
+      const percent = ((currentQIndex) / totalQuestions) * 100;
+      progressBar.style.width = percent + '%';
+      qCounter.textContent = `${currentQIndex + 1} / ${totalQuestions}`;
+    }
+
+    // 渲染当前题目
+    function renderQuestion() {
+      const q = questions[currentQIndex];
+      questionText.textContent = q.text;
+      optionsList.innerHTML = '';
+      
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt.text;
+        btn.dataset.optionId = opt.id;
+        btn.dataset.resultId = opt.resultId;
+        btn.addEventListener('click', () => handleOptionClick(opt.id, opt.resultId));
+        optionsList.appendChild(btn);
+      });
+
+      updateProgress();
+      // 回退按钮状态
+      backBtn.disabled = (currentQIndex === 0);
+      backBtn.style.opacity = currentQIndex === 0 ? '0.4' : '1';
+      backBtn.style.cursor = currentQIndex === 0 ? 'default' : 'pointer';
+    }
+
+    // 处理选项点击
+    function handleOptionClick(optionId, resultId) {
+      // 记录答案
+      answers[currentQIndex] = optionId;
+      // 自动跳转下一题或显示结果
+      if (currentQIndex < totalQuestions - 1) {
+        currentQIndex++;
+        renderQuestion();
+      } else {
+        // 所有题目已答
+        computeAndShowResult();
+      }
+    }
+
+    // 回退上一题
+    function goBack() {
+      if (currentQIndex > 0) {
+        currentQIndex--;
+        renderQuestion();
+      }
+    }
+
+    // 计算最终结果
+    function computeAndShowResult() {
+      // 初始化得分表
+      const scoreMap = { r1:0, r2:0, r3:0, r4:0, r5:0 };
+      
+      // 遍历所有问题，累加权重
+      for (let i = 0; i < questions.length; i++) {
+        const q = questions[i];
+        const selectedOptId = answers[i];
+        if (!selectedOptId) continue; // 实际上不会发生
+        const key = q.id + '|' + selectedOptId;
+        const mapping = weightMap[key];
+        if (mapping) {
+          scoreMap[mapping.resultId] += mapping.weight;
+        }
+      }
+
+      // 找出最高分结果（同分取靠前者，按照结果数组顺序，这里按 r1~r5）
+      let highestResultId = results[0].id;
+      let highestScore = scoreMap[highestResultId] || 0;
+      for (let r of results) {
+        if ((scoreMap[r.id] || 0) > highestScore) {
+          highestScore = scoreMap[r.id];
+          highestResultId = r.id;
+        }
+      }
+
+      // 获取结果对象
+      const finalResult = results.find(r => r.id === highestResultId);
+      if (!finalResult) return;
+
+      // 填充结果页
+      resultTitle.textContent = finalResult.title;
+      resultCopy.textContent = finalResult.copy;
+
+      // 生成得分条形图（展示所有5个类型）
+      chartBox.innerHTML = '';
+      const labels = {
+        r1: '纯白无暇',
+        r2: '光影徘徊',
+        r3: '白切黑',
+        r4: '凝视深渊',
+        r5: '苦中作乐'
+      };
+      results.forEach(r => {
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        
+        const labelSpan = document.createElement('span');
+        labelSpan.className = 'bar-label';
+        labelSpan.textContent = labels[r.id] || r.id;
+        
+        const trackDiv = document.createElement('div');
+        trackDiv.className = 'bar-track';
+        const fillDiv = document.createElement('div');
+        fillDiv.className = 'bar-fill';
+        // 计算宽度：最大分数可能为8，按比例100%
+        const maxPossible = totalQuestions; // 8题
+        const percent = Math.round((scoreMap[r.id] / maxPossible) * 100);
+        fillDiv.style.width = percent + '%';
+        trackDiv.appendChild(fillDiv);
+        
+        const scoreSpan = document.createElement('span');
+        scoreSpan.className = 'score-num';
+        scoreSpan.textContent = scoreMap[r.id];
+        
+        row.appendChild(labelSpan);
+        row.appendChild(trackDiv);
+        row.appendChild(scoreSpan);
+        chartBox.appendChild(row);
+      });
+
+      // 切换到结果屏幕
+      showScreen(resultScreen);
+    }
+
+    // 重新开始测试
+    function restartTest() {
+      currentQIndex = 0;
+      answers = new Array(questions.length).fill(null);
+      renderQuestion();
+      showScreen(quizScreen);
+    }
+
+    // 事件绑定
+    startBtn.addEventListener('click', () => {
+      currentQIndex = 0;
+      answers = new Array(questions.length).fill(null);
+      renderQuestion();
+      showScreen(quizScreen);
+    });
+
+    backBtn.addEventListener('click', goBack);
+    
+    restartBtn.addEventListener('click', restartTest);
+
+    // 初始显示引导页
+    showScreen(introScreen);
+  })();
+</script>
+</body>
+</html>
